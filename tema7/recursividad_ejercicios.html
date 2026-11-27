@@ -159,6 +159,7 @@ details.adds ul { margin-top: .3rem; }
 .stack.compact .frame:not(.on) .tag { white-space: nowrap; order: 2; margin-left: auto; font-size: .75rem; }
 .stack.compact .frame:not(.on) .lvl { min-width: 1.3rem; height: 1.3rem; font-size: .72rem; }
 .stack.compact .frame:not(.on) b { font-size: .82rem; }
+.frame.on .lvl.none { background: transparent; }
 </style>
 </head>
 <body>
@@ -200,11 +201,11 @@ details.adds ul { margin-top: .3rem; }
       id: "cuenta_digitos",
       title: "Cuántos dígitos tiene",
       like: 3, likeName: "suma de los dígitos",
-      text: "Completa la función para que devuelva cuántos dígitos tiene n.",
+      text: "Completa la función para que devuelva cuántos dígitos tiene un número.",
       code:
-`def cuenta_digitos(n: int) -> int:
-    """ OBJ: número de dígitos de n
-        PRE: n >= 0
+`def cuenta_digitos(num: int) -> int:
+    """ OBJ: cuántos dígitos tiene num
+        PRE: num >= 0
     """
     if {{0}}:
         resultado = 1

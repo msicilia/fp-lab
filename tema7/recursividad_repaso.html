@@ -159,6 +159,7 @@ details.adds ul { margin-top: .3rem; }
 .stack.compact .frame:not(.on) .tag { white-space: nowrap; order: 2; margin-left: auto; font-size: .75rem; }
 .stack.compact .frame:not(.on) .lvl { min-width: 1.3rem; height: 1.3rem; font-size: .72rem; }
 .stack.compact .frame:not(.on) b { font-size: .82rem; }
+.frame.on .lvl.none { background: transparent; }
 </style>
 </head>
 <body>
@@ -180,40 +181,42 @@ details.adds ul { margin-top: .3rem; }
   const EXAMPLES = [
     {
       title: "Cuenta atrás",
-      does: "Imprime los números desde <code class=\"i\">n</code> hasta 1. <code class=\"i\">cuenta_atras(3)</code> imprime 3, 2 y 1, cada uno en una línea.",
+      does: "Imprime los números desde <code class=\"i\">num</code> hasta 1. <code class=\"i\">cuenta_atras(3)</code> imprime 3, 2 y 1, cada uno en una línea.",
       short: "Una llamada a sí misma y un caso en que no se llama",
       adds: [
-        "La función se llama a sí misma con un problema <strong>más pequeño</strong>: de <code class=\"i\">n</code> a <code class=\"i\">n - 1</code>.",
-        "Hay un <strong>caso base</strong> en el que no se llama: cuando <code class=\"i\">n</code> llega a 0 no hace nada."
+        "La función se llama a sí misma con un problema más pequeño: de <code class=\"i\">num</code> a <code class=\"i\">num - 1</code>.",
+        "Hay un caso base en el que no se llama: cuando <code class=\"i\">num</code> llega a 0 no hace nada."
       ],
       code:
-`def cuenta_atras(n: int) -> None:
-    """ OBJ: imprime n, n-1, ..., 1
-        PRE: n >= 0
+`def cuenta_atras(num: int) -> None:
+    """ OBJ: imprime num, num - 1, ..., 1
+        PRE: num >= 0
     """
-    if n > 0:
-        print(n)
-        cuenta_atras(n - 1)`,
+    # con num a 0 no entra: es el caso base
+    if num > 0:
+        print(num)
+        cuenta_atras(num - 1)`,
       fn: "cuenta_atras", args: "3", print: false
     },
     {
       title: "Potencia",
-      does: "Calcula <code class=\"i\">b</code> elevado a <code class=\"i\">n</code>. <code class=\"i\">potencia(2, 5)</code> es 2 · 2 · 2 · 2 · 2 = 32.",
+      does: "Calcula <code class=\"i\">base</code> elevado a <code class=\"i\">exp</code>. <code class=\"i\">potencia(2, 5)</code> es 2 · 2 · 2 · 2 · 2 = 32.",
       short: "La función devuelve un valor, que se combina a la vuelta",
       adds: [
-        "La función <strong>devuelve</strong> un valor, y el caso base también devuelve el suyo.",
-        "El resultado se calcula <strong>a la vuelta</strong>: cada llamada espera el de la siguiente y lo multiplica por <code class=\"i\">b</code>.",
-        "Hay dos parámetros, pero solo uno se reduce: <code class=\"i\">b</code> pasa igual de una llamada a otra."
+        "La función devuelve un valor, y el caso base también devuelve el suyo.",
+        "El resultado se calcula a la vuelta: cada llamada espera el de la siguiente y lo multiplica por <code class=\"i\">base</code>.",
+        "Hay dos parámetros, pero solo uno se reduce, <code class=\"i\">exp</code>; <code class=\"i\">base</code> pasa igual de una llamada a otra."
       ],
       code:
-`def potencia(b: int, n: int) -> int:
-    """ OBJ: b elevado a n
-        PRE: n >= 0
+`def potencia(base: int, exp: int) -> int:
+    """ OBJ: base elevado a exp
+        PRE: exp >= 0
     """
-    if n == 0:
+    if exp == 0:
         resultado = 1
     else:
-        resultado = b * potencia(b, n - 1)
+        # multiplica al volver de la llamada
+        resultado = base * potencia(base, exp - 1)
     return resultado`,
       fn: "potencia", args: "2, 5", print: true
     },
@@ -222,18 +225,19 @@ details.adds ul { margin-top: .3rem; }
       does: "Suma las cifras de un número. <code class=\"i\">suma_digitos(2026)</code> es 2 + 0 + 2 + 6 = 10.",
       short: "El problema se reduce de otra manera que restando 1",
       adds: [
-        "El problema no se reduce restando 1, sino <strong>quitando un dígito</strong>: <code class=\"i\">n // 10</code>.",
+        "El problema no se reduce restando 1, sino quitando el último dígito: <code class=\"i\">num // 10</code>. El dígito que se quita, <code class=\"i\">num % 10</code>, se suma a la vuelta.",
         "El caso base no es un valor concreto, sino una condición: que quede un solo dígito."
       ],
       code:
-`def suma_digitos(n: int) -> int:
-    """ OBJ: suma de los dígitos de n
-        PRE: n >= 0
+`def suma_digitos(num: int) -> int:
+    """ OBJ: suma de los dígitos de num
+        PRE: num >= 0
     """
-    if n < 10:
-        resultado = n
+    if num < 10:
+        resultado = num
     else:
-        resultado = n % 10 + suma_digitos(n // 10)
+        # último dígito + suma de los demás
+        resultado = num % 10 + suma_digitos(num // 10)
     return resultado`,
       fn: "suma_digitos", args: "2026", print: true
     },
@@ -242,16 +246,17 @@ details.adds ul { margin-top: .3rem; }
       does: "Suma los elementos de una lista. <code class=\"i\">suma([4, 8, 15, 16])</code> es 4 + 8 + 15 + 16 = 43.",
       short: "El dato que se reduce es una secuencia",
       adds: [
-        "Lo que se hace más pequeño es una <strong>secuencia</strong>: el primer elemento y el resto, <code class=\"i\">v[1:]</code>.",
+        "Lo que se hace más pequeño es una secuencia: se separa el primer elemento, <code class=\"i\">nums[0]</code>, del resto, <code class=\"i\">nums[1:]</code>.",
         "El caso base es la lista vacía."
       ],
       code:
-`def suma(v: list[int]) -> int:
-    """ OBJ: suma de los elementos de v """
-    if v == []:
+`def suma(nums: list[int]) -> int:
+    """ OBJ: suma de los elementos de nums """
+    if nums == []:
         resultado = 0
     else:
-        resultado = v[0] + suma(v[1:])
+        # el primero + la suma del resto
+        resultado = nums[0] + suma(nums[1:])
     return resultado`,
       fn: "suma", args: "[4, 8, 15, 16]", print: true
     },
@@ -260,20 +265,20 @@ details.adds ul { margin-top: .3rem; }
       does: "Suma los elementos de una lista a partir de una posición. <code class=\"i\">suma_desde([4, 8, 15, 16], 2)</code> es 15 + 16 = 31; desde la posición 0, la lista entera: 43.",
       short: "Se pasa la misma lista y un índice, sin trocearla",
       adds: [
-        "La lista no se trocea: se pasa <strong>siempre la misma</strong> y un índice que dice por dónde se va. Lo que se reduce es lo que queda por recorrer.",
-        "El parámetro que acerca al caso base <strong>crece</strong>, <code class=\"i\">i + 1</code>, y el caso base es que llegue al final de la lista.",
-        "<code class=\"i\">v[1:]</code> crea una lista nueva en cada llamada; con el índice no se copia nada. En la pila, <code class=\"i\">v</code> es igual en todas las activaciones."
+        "La lista no se trocea: se pasa siempre la misma y una posición, <code class=\"i\">pos</code>, que dice por dónde se va. Lo que se reduce es lo que queda por recorrer.",
+        "El parámetro que acerca al caso base crece, <code class=\"i\">pos + 1</code>, y el caso base es que llegue al final de la lista.",
+        "<code class=\"i\">nums[1:]</code> crea una lista nueva en cada llamada; con la posición no se copia nada. En la pila, <code class=\"i\">nums</code> es igual en todas las activaciones."
       ],
       code:
-`def suma_desde(v: list[int], i: int) -> int:
-    """ OBJ: suma de los elementos de v desde
-             la posición i
-        PRE: 0 <= i <= len(v)
+`def suma_desde(nums: list[int], pos: int) -> int:
+    """ OBJ: suma de los elementos de nums
+             desde la posición pos
+        PRE: 0 <= pos <= len(nums)
     """
-    if i == len(v):
+    if pos == len(nums):  # no queda nada por sumar
         resultado = 0
     else:
-        resultado = v[i] + suma_desde(v, i + 1)
+        resultado = nums[pos] + suma_desde(nums, pos + 1)
     return resultado`,
       fn: "suma_desde", args: "[4, 8, 15, 16], 0", print: true
     },
@@ -282,26 +287,28 @@ details.adds ul { margin-top: .3rem; }
       does: "Cuenta cuántas veces aparece un valor en una lista. <code class=\"i\">veces([3, 7, 3, 1], 3)</code> es 2.",
       short: "La función que se usa no es recursiva: llama a una auxiliar con un parámetro más",
       adds: [
-        "Quien llama plantea el problema, <code class=\"i\">veces(v, x)</code>, y no tiene por qué saber que dentro hace falta un índice.",
-        "La recursiva es otra función, <strong>auxiliar</strong>, con un parámetro adicional que solo se maneja dentro. La primera no es recursiva: prepara la primera llamada, con <code class=\"i\">i</code> a 0.",
+        "Quien llama plantea el problema, <code class=\"i\">veces(nums, buscado)</code>, y no tiene por qué saber que dentro hace falta una posición.",
+        "La recursiva es otra función, auxiliar, con un parámetro adicional que solo se maneja dentro. La primera no es recursiva: prepara la primera llamada, con <code class=\"i\">pos</code> a 0.",
         "En la pila queda abajo <code class=\"i\">veces</code>, esperando, y encima las activaciones de <code class=\"i\">veces_desde</code>."
       ],
       code:
-`def veces(v: list[int], x: int) -> int:
-    """ OBJ: veces que aparece x en v """
-    return veces_desde(v, x, 0)
+`def veces(nums: list[int], buscado: int) -> int:
+    """ OBJ: veces que aparece buscado en nums """
+    # la auxiliar empieza por la posición 0
+    return veces_desde(nums, buscado, 0)
 
-def veces_desde(v: list[int], x: int, i: int) -> int:
-    """ OBJ: veces que aparece x en v desde
-             la posición i
-        PRE: 0 <= i <= len(v)
+def veces_desde(nums: list[int], buscado: int, pos: int) -> int:
+    """ OBJ: veces que aparece buscado en nums
+             desde la posición pos
+        PRE: 0 <= pos <= len(nums)
     """
-    if i == len(v):
+    if pos == len(nums):
         resultado = 0
-    elif v[i] == x:
-        resultado = 1 + veces_desde(v, x, i + 1)
+    elif nums[pos] == buscado:
+        # uno más, y se sigue buscando en el resto
+        resultado = 1 + veces_desde(nums, buscado, pos + 1)
     else:
-        resultado = veces_desde(v, x, i + 1)
+        resultado = veces_desde(nums, buscado, pos + 1)
     return resultado`,
       fn: "veces", args: "[3, 7, 3, 1], 3", print: true
     },
@@ -326,7 +333,9 @@ def veces_desde(v: list[int], x: int, i: int) -> int:
     elif cantidad < 0 or monedas == []:
         resultado = 0
     else:
+        # pagando con una moneda de la primera clase
         usar = formas(cantidad - monedas[0], monedas)
+        # sin volver a usar esa clase de moneda
         no_usar = formas(cantidad, monedas[1:])
         resultado = usar + no_usar
     return resultado`,
@@ -343,23 +352,25 @@ def veces_desde(v: list[int], x: int, i: int) -> int:
         "<code class=\"i\">suma_todo</code> usa una función definida más abajo. No importa: se busca al llamarla, no al definirla."
       ],
       code:
-`def suma_todo(v: list) -> int:
-    """ OBJ: suma de los números de v, que
-             puede tener listas dentro
+`def suma_todo(lista: list) -> int:
+    """ OBJ: suma de los números de lista, que
+             puede tener otras listas dentro
     """
     total = 0
-    for e in v:
-        total += valor(e)
+    for elem in lista:
+        # valor puede volver a llamar a suma_todo
+        total += valor(elem)
     return total
 
-def valor(e) -> int:
-    """ OBJ: e, si es un número; si es una
-             lista, la suma de sus números
+def valor(elem) -> int:
+    """ OBJ: elem, si es un número; si es
+             una lista, la suma de sus números
     """
-    if type(e) == list:
-        resultado = suma_todo(e)
+    if type(elem) == list:
+        # una lista dentro: se suma igual
+        resultado = suma_todo(elem)
     else:
-        resultado = e
+        resultado = elem
     return resultado`,
       fn: "suma_todo", args: "[1, [2, 3], [4, [5]]]", print: true
     }
@@ -547,6 +558,13 @@ onmessage = async ev => {
 
   /* ================= Visor de la pila ================= */
 
+  function fitVcode(el) {
+    el.style.fontSize = "";
+    let px = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollWidth > el.clientWidth && px > 10) { px -= 0.5; el.style.fontSize = px + "px"; }
+  }
+  window.addEventListener("resize", () => document.querySelectorAll(".vcode").forEach(fitVcode));
+
   function stackViewer(res) {
     const steps = res.steps.concat([{ ev: "end", line: 0, frames: [], out: res.out }]);
     const lines = res.src.split("\n");
@@ -651,7 +669,7 @@ onmessage = async ev => {
         if (!res.steps.length) { showOutput(out, { out: "", error: res.error }); view.hidden = true; return; }
         out.hidden = true;
         const box = stackViewer(res);
-        view.append(box); view.hidden = false; box.focus({ preventScroll: true });
+        view.append(box); view.hidden = false; fitVcode(box.querySelector(".vcode")); box.focus({ preventScroll: true });
       } }, "Ver la pila");
       const reset = h("button", { class: "btn", type: "button", onclick: () => { ta.value = ex.code; arg.value = ex.args; fit(); out.hidden = true; view.hidden = true; view.textContent = ""; } }, "Restaurar");
       root.append(h("article", { class: "card", id: "ej-" + (i + 1) },
