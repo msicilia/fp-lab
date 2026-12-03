@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plataforma de juegos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --ground: #f2f4f9; --surface: #ffffff; --ink: #141a2e; --muted: #5b6481; --line: #d6dbe8;
+  --accent: #2346c8; --accent-ink: #ffffff; --accent-soft: #e4e9fb;
+  --py: #f2c230; --py-soft: #fff3cc; --ok: #1d7a4b; --ok-soft: #e0f3e8; --bad: #b3261e; --bad-soft: #fbe6e4;
+  --term: #111727; --term-ink: #e6eaf4; --term-dim: #7f89a8;
+  --out-bg: #fffdf3;
+  --f-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #0c1020; --surface: #141a2d; --ink: #e7eaf3; --muted: #9aa3bf; --line: #283049;
+    --accent: #8ea6ff; --accent-ink: #0c1020; --accent-soft: #1c2647;
+    --py-soft: #3a3113; --ok: #6fd6a2; --ok-soft: #173326; --bad: #ff8f86; --bad-soft: #3a1c1a;
+    --term: #060913; --term-dim: #6f7897; --out-bg: #1b1f2c;
+  }
+}
+:root[data-theme="dark"] {
+  --ground: #0c1020; --surface: #141a2d; --ink: #e7eaf3; --muted: #9aa3bf; --line: #283049;
+  --accent: #8ea6ff; --accent-ink: #0c1020; --accent-soft: #1c2647;
+  --py-soft: #3a3113; --ok: #6fd6a2; --ok-soft: #173326; --bad: #ff8f86; --bad-soft: #3a1c1a;
+  --term: #060913; --term-dim: #6f7897; --out-bg: #1b1f2c;
+}
+* { box-sizing: border-box; }
+html { font-size: clamp(15px, 0.55vw + 9px, 21px); }
+body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--f-body); line-height: 1.5; }
+h1, h2, h3 { font-family: var(--f-display); line-height: 1.15; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+button { font: inherit; color: inherit; }
+code, pre, textarea, input { font-family: var(--f-mono); }
+code.i { background: var(--accent-soft); padding: 0 .3em; border-radius: 4px; font-size: .9em; }
+:focus-visible { outline: 3px solid var(--py); outline-offset: 2px; }
+
+.bar {
+  position: sticky; top: 0; z-index: 5; background: var(--ground); border-bottom: 1px solid var(--line);
+  display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 16px;
+}
+.bar h1 { font-size: 1.05rem; margin-right: auto; }
+.bar h1 span { color: var(--muted); font-weight: 600; }
+.tab { border: 0; background: transparent; border-radius: 999px; padding: 5px 14px; cursor: pointer; color: var(--muted); font-size: .9rem; }
+.tab:hover { background: var(--accent-soft); color: var(--ink); }
+.tab[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.status { font-size: .8rem; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
+.status i { width: .6rem; height: .6rem; border-radius: 50%; background: var(--py); display: inline-block; }
+.status.ready i { background: var(--ok); }
+.status.fail i { background: var(--bad); }
+
+main { max-width: 62rem; margin: 0 auto; padding: 1.4rem 16px 4rem; display: grid; gap: 1.4rem; }
+.intro { display: grid; gap: .5rem; }
+.intro h2 { font-size: 1.9rem; }
+.intro p { color: var(--muted); max-width: 46rem; }
+
+.tax { border-collapse: collapse; width: 100%; font-size: .95rem; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.tax th, .tax td { text-align: left; padding: .45rem .8rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tax tr:last-child td { border-bottom: 0; }
+.tax th { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.tax td:first-child { font-family: var(--f-mono); color: var(--muted); width: 2.5rem; }
+.tax a { color: var(--accent); font-weight: 700; text-underline-offset: 3px; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1.1rem 1.2rem; display: grid; gap: .8rem; min-width: 0; scroll-margin-top: 4rem; }
+.card-head { display: flex; gap: .7rem; align-items: baseline; flex-wrap: wrap; }
+.card-head .n { font-family: var(--f-mono); font-size: .85rem; color: var(--muted); }
+.card-head h3 { font-size: 1.35rem; }
+.card-head .done { margin-left: auto; color: var(--ok); font-weight: 700; font-size: .9rem; }
+.adds { border-left: 5px solid var(--py); background: var(--py-soft); border-radius: 8px; padding: .55rem .9rem; display: grid; gap: .2rem; }
+.adds b { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.adds ul { margin: 0; padding-left: 1.2rem; }
+
+.editor, .fill {
+  margin: 0; width: 100%; background: var(--term); color: var(--term-ink); border: 0; border-radius: 10px;
+  padding: .8rem 1rem; font-size: .95rem; line-height: 1.55; white-space: pre; overflow-x: auto; tab-size: 4;
+}
+.editor { display: block; resize: vertical; }
+.fill input {
+  background: #26304d; color: #fff; border: 0; border-bottom: 2px solid var(--py); border-radius: 4px 4px 0 0;
+  font-size: inherit; padding: 0 .35ch; min-width: 5ch; line-height: 1.3;
+}
+.fill input.empty { border-bottom-color: #ff9a8f; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 6px 14px; cursor: pointer; font-size: .9rem; }
+.btn:hover { border-color: var(--accent); }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+.out {
+  margin: 0; background: var(--out-bg); border: 1px solid var(--line); border-left: 5px solid var(--py); border-radius: 10px;
+  padding: .55rem .9rem; font-size: .95rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.out .e { color: var(--bad); font-weight: 600; }
+.out .q { color: var(--muted); }
+.hint { background: var(--accent-soft); border-radius: 8px; padding: .5rem .9rem; }
+.verdict { font-weight: 700; padding: .45rem .9rem; border-radius: 8px; }
+.verdict.ok { background: var(--ok-soft); color: var(--ok); }
+.verdict.bad { background: var(--bad-soft); color: var(--bad); }
+.tests { border-collapse: collapse; width: 100%; font-family: var(--f-mono); font-size: .88rem; }
+.tests th, .tests td { text-align: left; padding: .3rem .7rem .3rem 0; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+.tests th { font-family: var(--f-body); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.tests td.ok { color: var(--ok); font-weight: 700; white-space: nowrap; font-family: var(--f-body); }
+.tests td.bad { color: var(--bad); font-weight: 700; white-space: nowrap; font-family: var(--f-body); }
+.tests .err { color: var(--bad); }
+[hidden] { display: none !important; }
+
+.card > h2 { font-size: 1.9rem; }
+.pide a { color: var(--accent); font-weight: 700; text-underline-offset: 3px; }
+.lock { color: var(--muted); font-size: .85rem; align-self: center; }
+.altnote { margin: 0; }
+.pistas { background: #fff8e6; border: 1px solid #f0d79a; border-radius: 10px; padding: .7rem 1rem; display: grid; gap: .4rem; }
+.pistas ol { margin: 0; padding-left: 1.3rem; display: grid; gap: .35rem; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pistas { background: #2f2814; border-color: #6b5a26; } }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+code, pre, textarea { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.card-head .n { font-size: 1rem; color: var(--accent); font-weight: 600; }
+.stmt { display: grid; gap: .5rem; }
+.stmt ul { margin: 0; padding-left: 1.2rem; }
+.stmt a { color: var(--accent); font-weight: 700; text-underline-offset: 3px; }
+.vlabel { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.code { margin: 0; background: var(--term); color: var(--term-ink); border-radius: 10px; padding: .8rem 1rem; font-size: .9rem; line-height: 1.5; white-space: pre; overflow-x: auto; }
+.code.light { background: var(--ground); color: var(--ink); border: 1px solid var(--line); }
+.sol { border-top: 2px dashed var(--line); padding-top: .8rem; display: grid; gap: .6rem; }
+.sol ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .3rem; }
+.tests td.call { white-space: pre-wrap; }
+.tests .lbl { font-family: var(--f-body); color: var(--muted); font-style: italic; }
+.hint code.i { background: var(--surface); }
+</style>
+</head>
+<body>
+<header class="bar">
+  <h1>Plataforma de juegos</h1>
+  <span class="status" id="status"><i></i><span>Cargando Python…</span></span>
+</header>
+
+<main id="tut"></main>
+
+<script>
+(() => {
+  "use strict";
+
+  const DATOS = "juegos = {\n    'AJE': {'titulo': 'Ajedrez',   'precio': 0},\n    'BLQ': {'titulo': 'Bloques',   'precio': 5},\n    'CAR': {'titulo': 'Carreras',  'precio': 20},\n    'GOL': {'titulo': 'Minigolf',  'precio': 8},\n    'MAZ': {'titulo': 'Mazmorras', 'precio': 15},\n    'PUZ': {'titulo': 'Puzles',    'precio': 3},\n}\n\njugadores = {\n    'zeta':  {'pais': 'España', 'saldo': 10, 'juegos': ['AJE', 'BLQ', 'CAR'],\n              'partidas': [['AJE', 120], ['BLQ', 300], ['AJE', None],\n                           ['CAR', 80], ['BLQ', 410]]},\n    'lunar': {'pais': 'Portugal', 'saldo': 0, 'juegos': ['BLQ', 'GOL'],\n              'partidas': [['BLQ', 520], ['GOL', 60], ['BLQ', None], ['GOL', 75]]},\n    'kiwi':  {'pais': 'España', 'saldo': 25, 'juegos': [], 'partidas': []},\n    'robin': {'pais': 'Francia', 'saldo': 4, 'juegos': ['AJE', 'CAR', 'MAZ'],\n              'partidas': [['CAR', 90], ['AJE', 150], ['MAZ', None], ['CAR', 110]]},\n    'nube':  {'pais': 'Portugal', 'saldo': 7, 'juegos': ['BLQ', 'MAZ', 'GOL', 'PUZ'],\n              'partidas': [['MAZ', 700], ['BLQ', 250], ['GOL', None], ['MAZ', 650]]},\n}";
+  const INTRO = "<p>La plataforma de juegos en línea <em>Pixelia</em> guarda su catálogo en un <strong>diccionario</strong> cuyas claves son los códigos de los juegos (únicos). El valor de cada código es, a su vez, un diccionario con las claves <code class=\"i\">titulo</code> (nombre del juego) y <code class=\"i\">precio</code> (en euros, entero).</p>\n<p>Los jugadores se guardan en otro <strong>diccionario</strong> cuyas claves son los nicks (únicos). El valor de cada nick es un diccionario con las claves:</p>\n<ul>\n<li><code class=\"i\">pais</code>: país del jugador.</li>\n<li><code class=\"i\">saldo</code>: euros que le quedan en su cuenta (entero).</li>\n<li><code class=\"i\">juegos</code>: lista con los códigos de los juegos que ha comprado (los gratuitos también se «compran», a 0 euros).</li>\n<li><code class=\"i\">partidas</code>: lista con las partidas que ha jugado, en orden. Cada partida es una lista <code class=\"i\">[código, puntos]</code>; los puntos son un entero mayor o igual que 0, o <code class=\"i\">None</code> si abandonó la partida. Solo se juega a juegos comprados.</li>\n</ul>";
+  const HOWTO = "En cada apartado, escribe tu código en el editor y pulsa <b>Probar</b> (o Ctrl+Intro). Los datos ya están cargados: puedes usar <code class=\"i\">juegos</code> y <code class=\"i\">jugadores</code>, y las funciones de los apartados anteriores (si no las has hecho, se usan las de la solución). Cada prueba empieza con los datos originales. La <b>solución</b> de cada apartado se desbloquea cuando pasas sus pruebas o tras 10 intentos. Lo que escribas se guarda en este navegador.";
+  const APARTADOS = [
+ {
+  "id": "a",
+  "title": "Juegos por precio",
+  "text": "<p>Programar una función que devuelva la lista con los <strong>títulos</strong> de los juegos del catálogo cuyo precio no supera un máximo dado, en el orden del catálogo. Si no hay ninguno, se devolverá la lista vacía.</p>",
+  "stub": "def titulos_hasta(juegos: dict, maximo: int) -> list:\n    \"\"\" OBJ: títulos de los juegos con precio <= maximo \"\"\"\n    pass  # sustituye esta línea por tu código",
+  "sol": "def titulos_hasta(juegos: dict, maximo: int) -> list:\n    \"\"\" OBJ: títulos de los juegos con precio <= maximo \"\"\"\n    titulos = []\n    for codigo in juegos:\n        if juegos[codigo]['precio'] <= maximo:\n            titulos.append(juegos[codigo]['titulo'])\n    return titulos",
+  "explain": [
+   "Es un <strong>filtro</strong>: se recorre todo el catálogo y solo se guardan los que cumplen la condición.",
+   "Un <code class=\"i\">for</code> sobre un diccionario recorre sus <strong>claves</strong>: aquí, los códigos. Con el código se llega a los datos del juego: <code class=\"i\">juegos[codigo]['precio']</code>.",
+   "Se pide el título, no el código: lo que se añade es <code class=\"i\">juegos[codigo]['titulo']</code>.",
+   "«No supera» quiere decir <code class=\"i\">&lt;=</code>: un juego que cuesta justo el máximo entra."
+  ],
+  "hints": [
+   "Es un <strong>filtro</strong>: recorre todo el catálogo y quédate solo con los juegos que cumplen la condición.",
+   "Empieza con una lista vacía. Al recorrer el diccionario con un <code class=\"i\">for</code> obtienes los códigos; con el código llegas al precio y al título del juego."
+  ],
+  "tests": [
+   {
+    "call": "titulos_hasta(juegos, 5)",
+    "expected": "['Ajedrez', 'Bloques', 'Puzles']"
+   },
+   {
+    "call": "titulos_hasta(juegos, 0)",
+    "expected": "['Ajedrez']"
+   },
+   {
+    "call": "titulos_hasta(juegos, 100)",
+    "expected": "['Ajedrez', 'Bloques', 'Carreras', 'Minigolf', 'Mazmorras', 'Puzles']"
+   },
+   {
+    "call": "titulos_hasta(juegos, -1)",
+    "expected": "[]"
+   }
+  ],
+  "prelude": "juegos = {\n    'AJE': {'titulo': 'Ajedrez',   'precio': 0},\n    'BLQ': {'titulo': 'Bloques',   'precio': 5},\n    'CAR': {'titulo': 'Carreras',  'precio': 20},\n    'GOL': {'titulo': 'Minigolf',  'precio': 8},\n    'MAZ': {'titulo': 'Mazmorras', 'precio': 15},\n    'PUZ': {'titulo': 'Puzles',    'precio': 3},\n}\n\njugadores = {\n    'zeta':  {'pais': 'España', 'saldo': 10, 'juegos': ['AJE', 'BLQ', 'CAR'],\n              'partidas': [['AJE', 120], ['BLQ', 300], ['AJE', None],\n                           ['CAR', 80], ['BLQ', 410]]},\n    'lunar': {'pais': 'Portugal', 'saldo': 0, 'juegos': ['BLQ', 'GOL'],\n              'partidas': [['BLQ', 520], ['GOL', 60], ['BLQ', None], ['GOL', 75]]},\n    'kiwi':  {'pais': 'España', 'saldo': 25, 'juegos': [], 'partidas': []},\n    'robin': {'pais': 'Francia', 'saldo': 4, 'juegos': ['AJE', 'CAR', 'MAZ'],\n              'partidas': [['CAR', 90], ['AJE', 150], ['MAZ', None], ['CAR', 110]]},\n    'nube':  {'pais': 'Portugal', 'saldo': 7, 'juegos': ['BLQ', 'MAZ', 'GOL', 'PUZ'],\n              'partidas': [['MAZ', 700], ['BLQ', 250], ['GOL', None], ['MAZ', 650]]},\n}",
+  "ex_text": "print(titulos_hasta(juegos, 5))  # Muestra ['Ajedrez', 'Bloques', 'Puzles']\nprint(titulos_hasta(juegos, 0))  # Muestra ['Ajedrez']"
+ },
+ {
+  "id": "b",
+  "title": "El mejor jugador de un juego",
+  "text": "<p>Programar una función que devuelva el <strong>nick</strong> del jugador que tiene la mejor partida de un juego dado. Los abandonos no cuentan. Si hay empate, se devolverá el primero que aparezca en el diccionario de jugadores. Si nadie ha terminado ninguna partida de ese juego, se devolverá la cadena vacía <code class=\"i\">''</code>.</p>\n<p>Se sugiere programar una función auxiliar que, dada una lista de partidas, devuelva la mejor puntuación de un juego, o -1 si no hay ninguna partida terminada de ese juego.</p>",
+  "stub": "def mejor_puntuacion(partidas: list, codigo: str) -> int:\n    \"\"\" OBJ: mejor puntuación del juego en las partidas\n             (-1 si no hay ninguna terminada)\n    \"\"\"\n    pass  # sustituye esta línea por tu código\n\ndef mejor_jugador(jugadores: dict, codigo: str) -> str:\n    \"\"\" OBJ: nick con la mejor partida del juego\n             ('' si nadie ha terminado ninguna)\n    \"\"\"\n    pass  # sustituye esta línea por tu código",
+  "sol": "def mejor_puntuacion(partidas: list, codigo: str) -> int:\n    \"\"\" OBJ: mejor puntuación del juego en las partidas\n             (-1 si no hay ninguna terminada)\n    \"\"\"\n    mejor = -1\n    for partida in partidas:\n        if partida[0] == codigo and partida[1] != None and partida[1] > mejor:\n            mejor = partida[1]\n    return mejor\n\ndef mejor_jugador(jugadores: dict, codigo: str) -> str:\n    \"\"\" OBJ: nick con la mejor partida del juego\n             ('' si nadie ha terminado ninguna)\n    \"\"\"\n    mejor_nick = ''\n    mejor = -1\n    for nick in jugadores:\n        puntos = mejor_puntuacion(jugadores[nick]['partidas'], codigo)\n        if puntos > mejor:\n            mejor = puntos\n            mejor_nick = nick\n    return mejor_nick",
+  "explain": [
+   "Se pide <strong>quién</strong> tiene el máximo, no el máximo. Hay que llevar dos variables a la vez: la mejor puntuación vista hasta ahora (para comparar) y su nick (para devolverlo).",
+   "Las dos empiezan con un valor que cualquier partida mejora: -1 y <code class=\"i\">''</code>. Si nadie juega, se quedan así, y eso es justo lo que se pide.",
+   "Con <code class=\"i\">&gt;</code> (y no <code class=\"i\">&gt;=</code>), un empate no cambia el nick guardado: gana el primero.",
+   "En la auxiliar, cada partida es una lista <code class=\"i\">[código, puntos]</code>: <code class=\"i\">partida[0]</code> es el código y <code class=\"i\">partida[1]</code> los puntos. Hay que mirar el <code class=\"i\">None</code> <strong>antes</strong> de comparar: <code class=\"i\">None &gt; mejor</code> da <code class=\"i\">TypeError</code>. El <code class=\"i\">and</code> se evalúa en cortocircuito y no llega a esa comparación."
+  ],
+  "hints": [
+   "Divide el problema. La auxiliar solo mira <strong>una</strong> lista de partidas; luego <code class=\"i\">mejor_jugador</code> la usa con las partidas de cada jugador.",
+   "En la auxiliar, cada partida es <code class=\"i\">[código, puntos]</code>: sáltate las de otros juegos y los abandonos. ¿Con qué valor empiezas para que cualquier puntuación lo mejore?",
+   "En <code class=\"i\">mejor_jugador</code> no basta con guardar la mejor puntuación: también hay que guardar <strong>de quién</strong> es. Piensa qué comparación hace que, en un empate, se quede el primero."
+  ],
+  "alt": [
+   {
+    "title": "Otra forma de mejor_puntuacion: desempaquetando la partida",
+    "code": "def mejor_puntuacion(partidas: list, codigo: str) -> int:\n    \"\"\" OBJ: mejor puntuación del juego en las partidas\n             (-1 si no hay ninguna terminada)\n    \"\"\"\n    mejor = -1\n    for juego, puntos in partidas:\n        if juego == codigo and puntos != None and puntos > mejor:\n            mejor = puntos\n    return mejor",
+    "note": "Cada partida es una lista de dos elementos, y <code class=\"i\">for juego, puntos in partidas</code> la desempaqueta en cada vuelta: <code class=\"i\">juego</code> toma <code class=\"i\">partida[0]</code> y <code class=\"i\">puntos</code>, <code class=\"i\">partida[1]</code>. Se lee mejor que con índices. Ojo: la variable del bucle no puede llamarse <code class=\"i\">codigo</code>, porque machacaría el parámetro con el código que se busca."
+   }
+  ],
+  "tests": [
+   {
+    "call": "mejor_puntuacion(jugadores['zeta']['partidas'], 'BLQ')",
+    "expected": "410"
+   },
+   {
+    "call": "mejor_puntuacion(jugadores['robin']['partidas'], 'MAZ')",
+    "expected": "-1"
+   },
+   {
+    "call": "mejor_puntuacion([], 'AJE')",
+    "expected": "-1"
+   },
+   {
+    "call": "mejor_jugador(jugadores, 'BLQ')",
+    "expected": "'lunar'"
+   },
+   {
+    "call": "mejor_jugador(jugadores, 'AJE')",
+    "expected": "'robin'"
+   },
+   {
+    "call": "mejor_jugador(jugadores, 'MAZ')",
+    "expected": "'nube'"
+   },
+   {
+    "call": "mejor_jugador(jugadores, 'PUZ')",
+    "expected": "''"
+   },
+   {
+    "call": "mejor_jugador({'a': {'partidas': [['X', 5]]}, 'b': {'partidas': [['X', 5]]}}, 'X')",
+    "expected": "'a'"
+   },
+   {
+    "call": "mejor_jugador({'a': {'partidas': [['X', 0]]}}, 'X')",
+    "expected": "'a'"
+   }
+  ],
+  "prelude": "juegos = {\n    'AJE': {'titulo': 'Ajedrez',   'precio': 0},\n    'BLQ': {'titulo': 'Bloques',   'precio': 5},\n    'CAR': {'titulo': 'Carreras',  'precio': 20},\n    'GOL': {'titulo': 'Minigolf',  'precio': 8},\n    'MAZ': {'titulo': 'Mazmorras', 'precio': 15},\n    'PUZ': {'titulo': 'Puzles',    'precio': 3},\n}\n\njugadores = {\n    'zeta':  {'pais': 'España', 'saldo': 10, 'juegos': ['AJE', 'BLQ', 'CAR'],\n              'partidas': [['AJE', 120], ['BLQ', 300], ['AJE', None],\n                           ['CAR', 80], ['BLQ', 410]]},\n    'lunar': {'pais': 'Portugal', 'saldo': 0, 'juegos': ['BLQ', 'GOL'],\n              'partidas': [['BLQ', 520], ['GOL', 60], ['BLQ', None], ['GOL', 75]]},\n    'kiwi':  {'pais': 'España', 'saldo': 25, 'juegos': [], 'partidas': []},\n    'robin': {'pais': 'Francia', 'saldo': 4, 'juegos': ['AJE', 'CAR', 'MAZ'],\n              'partidas': [['CAR', 90], ['AJE', 150], ['MAZ', None], ['CAR', 110]]},\n    'nube':  {'pais': 'Portugal', 'saldo': 7, 'juegos': ['BLQ', 'MAZ', 'GOL', 'PUZ'],\n              'partidas': [['MAZ', 700], ['BLQ', 250], ['GOL', None], ['MAZ', 650]]},\n}\n\ndef titulos_hasta(juegos: dict, maximo: int) -> list:\n    \"\"\" OBJ: títulos de los juegos con precio <= maximo \"\"\"\n    titulos = []\n    for codigo in juegos:\n        if juegos[codigo]['precio'] <= maximo:\n            titulos.append(juegos[codigo]['titulo'])\n    return titulos",
+  "ex_text": "print(mejor_jugador(jugadores, 'BLQ'))  # Muestra lunar\nprint(mejor_jugador(jugadores, 'MAZ'))  # Muestra nube\nprint(mejor_jugador(jugadores, 'PUZ'))  # Muestra una línea vacía ('')"
+ },
+ {
+  "id": "c",
+  "title": "Gasto por país",
+  "text": "<p>Programar una función que construya y devuelva un diccionario cuyas claves sean los <strong>países</strong> de los jugadores y cuyo valor sea lo que han gastado en total los jugadores de ese país: la suma de los precios de todos los juegos que han comprado. Deben aparecer todos los países que tengan algún jugador, aunque su gasto sea 0.</p>",
+  "stub": "def gasto_por_pais(jugadores: dict, juegos: dict) -> dict:\n    \"\"\" OBJ: {país: euros gastados por sus jugadores} \"\"\"\n    pass  # sustituye esta línea por tu código",
+  "sol": "def gasto_por_pais(jugadores: dict, juegos: dict) -> dict:\n    \"\"\" OBJ: {país: euros gastados por sus jugadores} \"\"\"\n    gasto = {}\n    for nick in jugadores:\n        pais = jugadores[nick]['pais']\n        if pais not in gasto:\n            gasto[pais] = 0\n        for codigo in jugadores[nick]['juegos']:\n            gasto[pais] += juegos[codigo]['precio']\n    return gasto",
+  "explain": [
+   "Es un <strong>acumulador por clave</strong>: varios jugadores comparten país y sus gastos se suman en la misma clave.",
+   "Lo que se suma no está en el jugador: el jugador solo tiene los códigos, y el precio hay que buscarlo en el catálogo, <code class=\"i\">juegos[codigo]['precio']</code>.",
+   "La clave se crea en cuanto aparece un jugador del país, <strong>fuera</strong> del bucle de sus juegos. Si se creara dentro, un país cuyos jugadores no han comprado nada no aparecería.",
+   "El orden de las claves no importa: dos diccionarios con las mismas claves y valores son iguales."
+  ],
+  "hints": [
+   "Es un <strong>acumulador por clave</strong>: el diccionario empieza vacío y cada jugador suma en la clave de su país.",
+   "El jugador solo guarda códigos de juegos; el precio está en el catálogo.",
+   "Un país tiene que aparecer aunque sus jugadores no hayan comprado nada. ¿En qué momento tienes que crear su clave?"
+  ],
+  "alt": [
+   {
+    "title": "Otra forma: con get",
+    "code": "def gasto_por_pais(jugadores: dict, juegos: dict) -> dict:\n    \"\"\" OBJ: {país: euros gastados por sus jugadores} \"\"\"\n    gasto = {}\n    for nick in jugadores:\n        pais = jugadores[nick]['pais']\n        total = gasto.get(pais, 0)  # lo que lleva el país, o 0 si es nuevo\n        for codigo in jugadores[nick]['juegos']:\n            total += juegos[codigo]['precio']\n        gasto[pais] = total\n    return gasto",
+    "note": "<code class=\"i\">gasto.get(pais, 0)</code> devuelve el valor de la clave si existe y 0 si no, sin dar <code class=\"i\">KeyError</code>. Sustituye al <code class=\"i\">if pais not in gasto</code>. Pero <code class=\"i\">get</code> no crea la clave: hay que guardar el total con <code class=\"i\">gasto[pais] = total</code>. Ese paso va fuera del bucle de los juegos para que un país sin gasto también aparezca. Si se escribiera <code class=\"i\">gasto[pais] = gasto.get(pais, 0) + precio</code> dentro del bucle, ese país no saldría."
+   }
+  ],
+  "tests": [
+   {
+    "call": "gasto_por_pais(jugadores, juegos)",
+    "expected": "{'España': 25, 'Portugal': 44, 'Francia': 35}"
+   },
+   {
+    "call": "gasto_por_pais({}, juegos)",
+    "expected": "{}"
+   },
+   {
+    "call": "gasto_por_pais({'x': {'pais': 'Italia', 'juegos': []}}, juegos)",
+    "expected": "{'Italia': 0}"
+   },
+   {
+    "call": "gasto_por_pais({'x': {'pais': 'Italia', 'juegos': ['CAR']}, 'y': {'pais': 'Italia', 'juegos': ['BLQ', 'PUZ']}}, juegos)",
+    "expected": "{'Italia': 28}"
+   }
+  ],
+  "prelude": "juegos = {\n    'AJE': {'titulo': 'Ajedrez',   'precio': 0},\n    'BLQ': {'titulo': 'Bloques',   'precio': 5},\n    'CAR': {'titulo': 'Carreras',  'precio': 20},\n    'GOL': {'titulo': 'Minigolf',  'precio': 8},\n    'MAZ': {'titulo': 'Mazmorras', 'precio': 15},\n    'PUZ': {'titulo': 'Puzles',    'precio': 3},\n}\n\njugadores = {\n    'zeta':  {'pais': 'España', 'saldo': 10, 'juegos': ['AJE', 'BLQ', 'CAR'],\n              'partidas': [['AJE', 120], ['BLQ', 300], ['AJE', None],\n                           ['CAR', 80], ['BLQ', 410]]},\n    'lunar': {'pais': 'Portugal', 'saldo': 0, 'juegos': ['BLQ', 'GOL'],\n              'partidas': [['BLQ', 520], ['GOL', 60], ['BLQ', None], ['GOL', 75]]},\n    'kiwi':  {'pais': 'España', 'saldo': 25, 'juegos': [], 'partidas': []},\n    'robin': {'pais': 'Francia', 'saldo': 4, 'juegos': ['AJE', 'CAR', 'MAZ'],\n              'partidas': [['CAR', 90], ['AJE', 150], ['MAZ', None], ['CAR', 110]]},\n    'nube':  {'pais': 'Portugal', 'saldo': 7, 'juegos': ['BLQ', 'MAZ', 'GOL', 'PUZ'],\n              'partidas': [['MAZ', 700], ['BLQ', 250], ['GOL', None], ['MAZ', 650]]},\n}\n\ndef titulos_hasta(juegos: dict, maximo: int) -> list:\n    \"\"\" OBJ: títulos de los juegos con precio <= maximo \"\"\"\n    titulos = []\n    for codigo in juegos:\n        if juegos[codigo]['precio'] <= maximo:\n            titulos.append(juegos[codigo]['titulo'])\n    return titulos\n\ndef mejor_puntuacion(partidas: list, codigo: str) -> int:\n    \"\"\" OBJ: mejor puntuación del juego en las partidas\n             (-1 si no hay ninguna terminada)\n    \"\"\"\n    mejor = -1\n    for partida in partidas:\n        if partida[0] == codigo and partida[1] != None and partida[1] > mejor:\n            mejor = partida[1]\n    return mejor\n\ndef mejor_jugador(jugadores: dict, codigo: str) -> str:\n    \"\"\" OBJ: nick con la mejor partida del juego\n             ('' si nadie ha terminado ninguna)\n    \"\"\"\n    mejor_nick = ''\n    mejor = -1\n    for nick in jugadores:\n        puntos = mejor_puntuacion(jugadores[nick]['partidas'], codigo)\n        if puntos > mejor:\n            mejor = puntos\n            mejor_nick = nick\n    return mejor_nick",
+  "ex_text": "print(gasto_por_pais(jugadores, juegos))  # Muestra {'España': 25, 'Portugal': 44, 'Francia': 35}"
+ },
+ {
+  "id": "d",
+  "title": "¿Ha superado la marca?",
+  "text": "<p>Programar una función que diga si, en una lista de partidas, hay alguna partida terminada de un juego dado con una puntuación mayor o igual que un objetivo. La solución debe ser <strong>recursiva</strong> y, en cuanto encuentre una partida que cumpla, no debe seguir mirando el resto de la lista.</p>\n<p>Para recorrer la lista de forma recursiva hace falta una posición, pero eso es un detalle de cómo se resuelve: quien llama a <code class=\"i\">ha_superado</code> no tiene por qué saberlo. Por eso la recursión irá en una función <strong>auxiliar</strong>, <code class=\"i\">ha_superado_desde</code>, que recibe además la posición a partir de la cual se busca. <code class=\"i\">ha_superado</code> no es recursiva: solo llama a la auxiliar con la posición 0.</p>",
+  "stub": "def ha_superado(partidas: list, codigo: str, objetivo: int) -> bool:\n    \"\"\" OBJ: True si alguna partida terminada del juego\n             llega al objetivo\n    \"\"\"\n    pass  # sustituye esta línea por tu código\n\ndef ha_superado_desde(partidas: list, codigo: str, objetivo: int,\n                      i: int) -> bool:\n    \"\"\" OBJ: (recursiva) True si alguna partida terminada del\n             juego, desde la posición i, llega al objetivo\n        PRE: 0 <= i <= len(partidas)\n    \"\"\"\n    pass  # sustituye esta línea por tu código",
+  "sol": "def ha_superado(partidas: list, codigo: str, objetivo: int) -> bool:\n    \"\"\" OBJ: True si alguna partida terminada del juego\n             llega al objetivo\n    \"\"\"\n    # la auxiliar empieza por la posición 0\n    return ha_superado_desde(partidas, codigo, objetivo, 0)\n\ndef ha_superado_desde(partidas: list, codigo: str, objetivo: int,\n                      i: int) -> bool:\n    \"\"\" OBJ: (recursiva) True si alguna partida terminada del\n             juego, desde la posición i, llega al objetivo\n        PRE: 0 <= i <= len(partidas)\n    \"\"\"\n    if i == len(partidas):  # caso base: no quedan partidas\n        superado = False\n    elif (partidas[i][0] == codigo and partidas[i][1] != None\n          and partidas[i][1] >= objetivo):  # caso base: encontrada\n        superado = True\n    else:\n        superado = ha_superado_desde(partidas, codigo, objetivo, i + 1)\n    return superado",
+  "explain": [
+   "Quien llama plantea el problema, <code class=\"i\">ha_superado(partidas, codigo, objetivo)</code>, sin posición. La posición solo hace falta para recorrer la lista, así que se maneja dentro, en la auxiliar. <code class=\"i\">ha_superado</code> no es recursiva: prepara la primera llamada, con <code class=\"i\">i</code> a 0. Es el mismo patrón que el ejemplo 6 del repaso de recursividad (<code class=\"i\">veces</code> y <code class=\"i\">veces_desde</code>).",
+   "En la auxiliar hay <strong>dos casos base</strong>: se acaba la lista (no hay ninguna, <code class=\"i\">False</code>) o la partida <code class=\"i\">i</code> cumple (<code class=\"i\">True</code>). En el segundo no se vuelve a llamar: así se deja de mirar el resto.",
+   "<strong>Caso recursivo</strong>: si la partida <code class=\"i\">i</code> no cumple, la respuesta es la misma que desde <code class=\"i\">i + 1</code>. No hay nada que combinar al volver: se devuelve tal cual. Ahí está la diferencia con <code class=\"i\">veces_desde</code>, que tenía que recorrer la lista entera para contar.",
+   "El orden de las condiciones importa: primero <code class=\"i\">i == len(partidas)</code>, porque si no <code class=\"i\">partidas[i]</code> daría <code class=\"i\">IndexError</code>; y el <code class=\"i\">None</code> antes que el <code class=\"i\">&gt;=</code>, como en el apartado b)."
+  ],
+  "hints": [
+   "Empieza por la auxiliar, que es la recursiva. <code class=\"i\">ha_superado</code> se escribe al final y es una sola línea: ¿con qué posición empieza la búsqueda?",
+   "En la auxiliar, pregúntate cuándo sabes la respuesta sin mirar más partidas. Hay dos situaciones: cuando ya no quedan (¿qué devuelves?) y cuando la partida <code class=\"i\">i</code> cumple.",
+   "Si la partida <code class=\"i\">i</code> no cumple, la respuesta es la misma que para el resto de la lista. ¿Con qué llamada la obtienes? Cuidado con el orden de las condiciones: no puedes mirar <code class=\"i\">partidas[i]</code> si <code class=\"i\">i</code> ya vale <code class=\"i\">len(partidas)</code>, ni comparar <code class=\"i\">None</code> con un número."
+  ],
+  "tests": [
+   {
+    "call": "ha_superado(jugadores['zeta']['partidas'], 'BLQ', 400)",
+    "expected": "True"
+   },
+   {
+    "call": "ha_superado(jugadores['zeta']['partidas'], 'BLQ', 410)",
+    "expected": "True"
+   },
+   {
+    "call": "ha_superado(jugadores['zeta']['partidas'], 'AJE', 130)",
+    "expected": "False"
+   },
+   {
+    "call": "ha_superado(jugadores['robin']['partidas'], 'MAZ', 0)",
+    "expected": "False"
+   },
+   {
+    "call": "ha_superado(jugadores['kiwi']['partidas'], 'AJE', 0)",
+    "expected": "False"
+   },
+   {
+    "call": "ha_superado(jugadores['nube']['partidas'], 'MAZ', 700)",
+    "expected": "True"
+   },
+   {
+    "call": "ha_superado_desde(jugadores['zeta']['partidas'], 'AJE', 100, 0)",
+    "expected": "True"
+   },
+   {
+    "call": "ha_superado_desde(jugadores['zeta']['partidas'], 'AJE', 100, 1)",
+    "expected": "False"
+   },
+   {
+    "call": "ha_superado_desde(jugadores['zeta']['partidas'], 'BLQ', 0, 5)",
+    "expected": "False"
+   }
+  ],
+  "recursive": "ha_superado_desde",
+  "prelude": "juegos = {\n    'AJE': {'titulo': 'Ajedrez',   'precio': 0},\n    'BLQ': {'titulo': 'Bloques',   'precio': 5},\n    'CAR': {'titulo': 'Carreras',  'precio': 20},\n    'GOL': {'titulo': 'Minigolf',  'precio': 8},\n    'MAZ': {'titulo': 'Mazmorras', 'precio': 15},\n    'PUZ': {'titulo': 'Puzles',    'precio': 3},\n}\n\njugadores = {\n    'zeta':  {'pais': 'España', 'saldo': 10, 'juegos': ['AJE', 'BLQ', 'CAR'],\n              'partidas': [['AJE', 120], ['BLQ', 300], ['AJE', None],\n                           ['CAR', 80], ['BLQ', 410]]},\n    'lunar': {'pais': 'Portugal', 'saldo': 0, 'juegos': ['BLQ', 'GOL'],\n              'partidas': [['BLQ', 520], ['GOL', 60], ['BLQ', None], ['GOL', 75]]},\n    'kiwi':  {'pais': 'España', 'saldo': 25, 'juegos': [], 'partidas': []},\n    'robin': {'pais': 'Francia', 'saldo': 4, 'juegos': ['AJE', 'CAR', 'MAZ'],\n              'partidas': [['CAR', 90], ['AJE', 150], ['MAZ', None], ['CAR', 110]]},\n    'nube':  {'pais': 'Portugal', 'saldo': 7, 'juegos': ['BLQ', 'MAZ', 'GOL', 'PUZ'],\n              'partidas': [['MAZ', 700], ['BLQ', 250], ['GOL', None], ['MAZ', 650]]},\n}\n\ndef titulos_hasta(juegos: dict, maximo: int) -> list:\n    \"\"\" OBJ: títulos de los juegos con precio <= maximo \"\"\"\n    titulos = []\n    for codigo in juegos:\n        if juegos[codigo]['precio'] <= maximo:\n            titulos.append(juegos[codigo]['titulo'])\n    return titulos\n\ndef mejor_puntuacion(partidas: list, codigo: str) -> int:\n    \"\"\" OBJ: mejor puntuación del juego en las partidas\n             (-1 si no hay ninguna terminada)\n    \"\"\"\n    mejor = -1\n    for partida in partidas:\n        if partida[0] == codigo and partida[1] != None and partida[1] > mejor:\n            mejor = partida[1]\n    return mejor\n\ndef mejor_jugador(jugadores: dict, codigo: str) -> str:\n    \"\"\" OBJ: nick con la mejor partida del juego\n             ('' si nadie ha terminado ninguna)\n    \"\"\"\n    mejor_nick = ''\n    mejor = -1\n    for nick in jugadores:\n        puntos = mejor_puntuacion(jugadores[nick]['partidas'], codigo)\n        if puntos > mejor:\n            mejor = puntos\n            mejor_nick = nick\n    return mejor_nick\n\ndef gasto_por_pais(jugadores: dict, juegos: dict) -> dict:\n    \"\"\" OBJ: {país: euros gastados por sus jugadores} \"\"\"\n    gasto = {}\n    for nick in jugadores:\n        pais = jugadores[nick]['pais']\n        if pais not in gasto:\n            gasto[pais] = 0\n        for codigo in jugadores[nick]['juegos']:\n            gasto[pais] += juegos[codigo]['precio']\n    return gasto",
+  "ex_text": "print(ha_superado(jugadores['zeta']['partidas'], 'BLQ', 400))  # Muestra True\nprint(ha_superado(jugadores['zeta']['partidas'], 'AJE', 130))  # Muestra False\nprint(ha_superado(jugadores['robin']['partidas'], 'MAZ', 0))   # Muestra False"
+ },
+ {
+  "id": "e",
+  "title": "Comprar un juego",
+  "text": "<p>Programar una función que registre la <strong>compra</strong> de un juego por un jugador: el código se añade al final de sus juegos y el precio se descuenta de su saldo. La función modifica el diccionario de jugadores que recibe y no devuelve nada.</p>\n<p>La función tiene como <strong>precondición</strong> que el jugador existe, el juego está en el catálogo, el jugador no lo tiene ya y su saldo alcanza para pagarlo. Por tanto, no debe comprobar nada de esto.</p>\n<p>Además, se pide programar la <strong>llamada</strong> para que kiwi compre MAZ, teniendo en cuenta la precondición: solo se llamará a <code class=\"i\">comprar</code> si se cumple y, si no, se mostrará el mensaje «No se puede hacer la compra». Se sugiere programar una función auxiliar que compruebe la precondición.</p>",
+  "stub": "def comprar(jugadores: dict, juegos: dict, nick: str,\n            codigo: str) -> None:\n    \"\"\" OBJ: añade el juego al jugador y descuenta su precio\n        PRE: el jugador existe, el juego está en el catálogo,\n             el jugador no lo tiene y su saldo alcanza\n    \"\"\"\n    pass  # sustituye esta línea por tu código\n\ndef puede_comprar(jugadores: dict, juegos: dict, nick: str,\n                  codigo: str) -> bool:\n    \"\"\" OBJ: True si se cumple la precondición de comprar \"\"\"\n    pass  # sustituye esta línea por tu código\n\n# Llamada: kiwi compra MAZ",
+  "sol": "def comprar(jugadores: dict, juegos: dict, nick: str,\n            codigo: str) -> None:\n    \"\"\" OBJ: añade el juego al jugador y descuenta su precio\n        PRE: el jugador existe, el juego está en el catálogo,\n             el jugador no lo tiene y su saldo alcanza\n    \"\"\"\n    jugador = jugadores[nick]\n    jugador['juegos'].append(codigo)\n    jugador['saldo'] -= juegos[codigo]['precio']\n\ndef puede_comprar(jugadores: dict, juegos: dict, nick: str,\n                  codigo: str) -> bool:\n    \"\"\" OBJ: True si se cumple la precondición de comprar \"\"\"\n    puede = False\n    if nick in jugadores and codigo in juegos:\n        jugador = jugadores[nick]\n        puede = (codigo not in jugador['juegos']\n                 and jugador['saldo'] >= juegos[codigo]['precio'])\n    return puede\n\n# Llamada: kiwi compra MAZ\nif puede_comprar(jugadores, juegos, 'kiwi', 'MAZ'):\n    comprar(jugadores, juegos, 'kiwi', 'MAZ')\nelse:\n    print('No se puede hacer la compra')",
+  "explain": [
+   "<code class=\"i\">comprar</code> no comprueba nada: la precondición garantiza que todo está bien. Quien llama es quien la comprueba, con el <code class=\"i\">if</code>.",
+   "<code class=\"i\">jugador</code> es el <strong>mismo</strong> diccionario que está dentro de <code class=\"i\">jugadores</code>, no una copia: al cambiarlo se cambian los datos. Por eso la función no devuelve nada.",
+   "Ojo con el saldo: <code class=\"i\">saldo = jugador['saldo']</code> seguido de <code class=\"i\">saldo -= precio</code> <strong>no</strong> cambia los datos, porque solo cambia la variable <code class=\"i\">saldo</code>. Hay que asignar en el diccionario: <code class=\"i\">jugador['saldo'] -= ...</code>.",
+   "En <code class=\"i\">puede_comprar</code>, primero se mira que el jugador y el juego existen; solo entonces se puede usar <code class=\"i\">jugadores[nick]</code> y <code class=\"i\">juegos[codigo]</code> sin <code class=\"i\">KeyError</code>.",
+   "Ahora no hace falta buscar con un <code class=\"i\">while</code>: los jugadores están en un diccionario y basta con <code class=\"i\">nick in jugadores</code>."
+  ],
+  "ex_text": "# Tras la llamada del programa:\nprint(jugadores['kiwi'])\n# Muestra {'pais': 'España', 'saldo': 10, 'juegos': ['MAZ'], 'partidas': []}\n\n# Si la llamada fuera para que robin comprara MAZ (ya lo tiene)\n# o GOL (le quedan 4 euros y cuesta 8), se mostraría:\n# No se puede hacer la compra",
+  "hints": [
+   "Son tres piezas: <code class=\"i\">comprar</code> (modifica los datos), <code class=\"i\">puede_comprar</code> (comprueba la precondición) y la llamada con <code class=\"i\">if</code>/<code class=\"i\">else</code>.",
+   "<code class=\"i\">comprar</code> no comprueba nada: confía en la precondición. Toma el diccionario del jugador y cambia directamente su lista de juegos y su saldo.",
+   "En <code class=\"i\">puede_comprar</code>, asegúrate primero de que el jugador y el juego existen. Solo entonces puedes consultar sus datos sin <code class=\"i\">KeyError</code>."
+  ],
+  "tests": [
+   {
+    "call": "puede_comprar(jugadores, juegos, 'nube', 'AJE')",
+    "expected": "True"
+   },
+   {
+    "call": "puede_comprar(jugadores, juegos, 'robin', 'MAZ')",
+    "expected": "False"
+   },
+   {
+    "call": "puede_comprar(jugadores, juegos, 'robin', 'GOL')",
+    "expected": "False"
+   },
+   {
+    "call": "puede_comprar(jugadores, juegos, 'lunar', 'AJE')",
+    "expected": "True"
+   },
+   {
+    "call": "puede_comprar(jugadores, juegos, 'pepe', 'AJE')",
+    "expected": "False"
+   },
+   {
+    "call": "puede_comprar(jugadores, juegos, 'kiwi', 'XXX')",
+    "expected": "False"
+   },
+   {
+    "pre": "comprar(jugadores, juegos, 'zeta', 'PUZ')",
+    "call": "jugadores['zeta']['juegos']",
+    "expected": "['AJE', 'BLQ', 'CAR', 'PUZ']"
+   },
+   {
+    "pre": "comprar(jugadores, juegos, 'zeta', 'PUZ')",
+    "call": "jugadores['zeta']['saldo']",
+    "expected": "7"
+   },
+   {
+    "label": "Tras la llamada del programa",
+    "call": "jugadores['kiwi']",
+    "expected": "{'pais': 'España', 'saldo': 10, 'juegos': ['MAZ'], 'partidas': []}"
+   }
+  ],
+  "prelude": "juegos = {\n    'AJE': {'titulo': 'Ajedrez',   'precio': 0},\n    'BLQ': {'titulo': 'Bloques',   'precio': 5},\n    'CAR': {'titulo': 'Carreras',  'precio': 20},\n    'GOL': {'titulo': 'Minigolf',  'precio': 8},\n    'MAZ': {'titulo': 'Mazmorras', 'precio': 15},\n    'PUZ': {'titulo': 'Puzles',    'precio': 3},\n}\n\njugadores = {\n    'zeta':  {'pais': 'España', 'saldo': 10, 'juegos': ['AJE', 'BLQ', 'CAR'],\n              'partidas': [['AJE', 120], ['BLQ', 300], ['AJE', None],\n                           ['CAR', 80], ['BLQ', 410]]},\n    'lunar': {'pais': 'Portugal', 'saldo': 0, 'juegos': ['BLQ', 'GOL'],\n              'partidas': [['BLQ', 520], ['GOL', 60], ['BLQ', None], ['GOL', 75]]},\n    'kiwi':  {'pais': 'España', 'saldo': 25, 'juegos': [], 'partidas': []},\n    'robin': {'pais': 'Francia', 'saldo': 4, 'juegos': ['AJE', 'CAR', 'MAZ'],\n              'partidas': [['CAR', 90], ['AJE', 150], ['MAZ', None], ['CAR', 110]]},\n    'nube':  {'pais': 'Portugal', 'saldo': 7, 'juegos': ['BLQ', 'MAZ', 'GOL', 'PUZ'],\n              'partidas': [['MAZ', 700], ['BLQ', 250], ['GOL', None], ['MAZ', 650]]},\n}\n\ndef titulos_hasta(juegos: dict, maximo: int) -> list:\n    \"\"\" OBJ: títulos de los juegos con precio <= maximo \"\"\"\n    titulos = []\n    for codigo in juegos:\n        if juegos[codigo]['precio'] <= maximo:\n            titulos.append(juegos[codigo]['titulo'])\n    return titulos\n\ndef mejor_puntuacion(partidas: list, codigo: str) -> int:\n    \"\"\" OBJ: mejor puntuación del juego en las partidas\n             (-1 si no hay ninguna terminada)\n    \"\"\"\n    mejor = -1\n    for partida in partidas:\n        if partida[0] == codigo and partida[1] != None and partida[1] > mejor:\n            mejor = partida[1]\n    return mejor\n\ndef mejor_jugador(jugadores: dict, codigo: str) -> str:\n    \"\"\" OBJ: nick con la mejor partida del juego\n             ('' si nadie ha terminado ninguna)\n    \"\"\"\n    mejor_nick = ''\n    mejor = -1\n    for nick in jugadores:\n        puntos = mejor_puntuacion(jugadores[nick]['partidas'], codigo)\n        if puntos > mejor:\n            mejor = puntos\n            mejor_nick = nick\n    return mejor_nick\n\ndef gasto_por_pais(jugadores: dict, juegos: dict) -> dict:\n    \"\"\" OBJ: {país: euros gastados por sus jugadores} \"\"\"\n    gasto = {}\n    for nick in jugadores:\n        pais = jugadores[nick]['pais']\n        if pais not in gasto:\n            gasto[pais] = 0\n        for codigo in jugadores[nick]['juegos']:\n            gasto[pais] += juegos[codigo]['precio']\n    return gasto\n\ndef ha_superado(partidas: list, codigo: str, objetivo: int) -> bool:\n    \"\"\" OBJ: True si alguna partida terminada del juego\n             llega al objetivo\n    \"\"\"\n    # la auxiliar empieza por la posición 0\n    return ha_superado_desde(partidas, codigo, objetivo, 0)\n\ndef ha_superado_desde(partidas: list, codigo: str, objetivo: int,\n                      i: int) -> bool:\n    \"\"\" OBJ: (recursiva) True si alguna partida terminada del\n             juego, desde la posición i, llega al objetivo\n        PRE: 0 <= i <= len(partidas)\n    \"\"\"\n    if i == len(partidas):  # caso base: no quedan partidas\n        superado = False\n    elif (partidas[i][0] == codigo and partidas[i][1] != None\n          and partidas[i][1] >= objetivo):  # caso base: encontrada\n        superado = True\n    else:\n        superado = ha_superado_desde(partidas, codigo, objetivo, i + 1)\n    return superado"
+ }
+];
+  const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
+  const TIMEOUT_MS = 8000;
+
+  const HARNESS = "\nimport sys, io, json, traceback, contextlib, ast\nsys.setrecursionlimit(500)\n\ndef _err(e):\n    linea = None\n    for f in traceback.extract_tb(e.__traceback__):\n        if f.filename == \"<codigo>\":\n            linea = f.lineno\n    if isinstance(e, SyntaxError):\n        linea = e.lineno\n        msg = type(e).__name__ + \": \" + str(e.msg)\n    else:\n        msg = type(e).__name__ + \": \" + str(e)\n    return {\"msg\": msg, \"line\": linea}\n\ndef _igual(got, esperado):\n    exp = ast.literal_eval(esperado)\n    if type(got) != type(exp):\n        return False\n    if isinstance(exp, float):\n        return abs(got - exp) < 1e-9\n    return got == exp\n\ndef _run(prelude, src, tests_json):\n    tests = json.loads(tests_json)\n    res = {\"out\": \"\", \"error\": None, \"tests\": []}\n    try:\n        codigo = compile(src, \"<codigo>\", \"exec\")\n    except SyntaxError as e:\n        res[\"error\"] = _err(e)\n        return json.dumps(res)\n    previo = compile(prelude, \"<datos>\", \"exec\")\n    def nuevo():\n        ns = {\"__name__\": \"__main__\"}\n        exec(previo, ns)\n        exec(codigo, ns)\n        return ns\n    out = io.StringIO()\n    with contextlib.redirect_stdout(out):\n        try:\n            nuevo()\n        except BaseException as e:\n            res[\"error\"] = _err(e)\n    res[\"out\"] = out.getvalue()\n    if res[\"error\"] is None:\n        for t in tests:\n            r = {\"call\": t[\"call\"], \"pre\": t.get(\"pre\"), \"label\": t.get(\"label\"),\n                 \"expected\": t[\"expected\"], \"got\": None, \"error\": None, \"ok\": False}\n            try:\n                with contextlib.redirect_stdout(io.StringIO()):\n                    ns = nuevo()\n                    if t.get(\"pre\"):\n                        exec(compile(t[\"pre\"], \"<prueba>\", \"exec\"), ns)\n                    got = eval(compile(t[\"call\"], \"<prueba>\", \"eval\"), ns)\n                r[\"got\"] = repr(got)\n                r[\"ok\"] = _igual(got, t[\"expected\"])\n            except BaseException as e:\n                r[\"error\"] = _err(e)\n            res[\"tests\"].append(r)\n    return json.dumps(res)\n";
+
+  const WORKER_SRC = `
+importScripts(${JSON.stringify(PYODIDE + "pyodide.js")});
+const ready = (async () => {
+  self.py = await loadPyodide({ indexURL: ${JSON.stringify(PYODIDE)} });
+  self.py.runPython(${JSON.stringify(HARNESS)});
+  postMessage({ type: "ready" });
+})().catch(e => postMessage({ type: "fail", msg: String(e) }));
+onmessage = async ev => {
+  await ready;
+  const { id, prelude, src, tests } = ev.data;
+  try {
+    const run = self.py.globals.get("_run");
+    postMessage({ type: "done", id, res: JSON.parse(run(prelude, src, JSON.stringify(tests))) });
+  } catch (e) {
+    postMessage({ type: "done", id, res: { out: "", tests: [], steps: [], error: { msg: "No se ha podido ejecutar: " + String(e).split("\\n").pop(), line: null } } });
+  }
+};`;
+
+  const $ = s => document.querySelector(s);
+  const h = (tag, attrs = {}, ...kids) => {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === "html") el.innerHTML = v;
+      else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+      else if (v !== false && v != null) el.setAttribute(k, v === true ? "" : v);
+    }
+    for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid);
+    return el;
+  };
+
+  let worker = null, nextId = 1;
+  const pending = new Map();
+  const setStatus = (cls, txt) => { const s = $("#status"); s.className = "status " + cls; s.lastElementChild.textContent = txt; };
+
+  function startWorker() {
+    setStatus("", "Cargando Python…");
+    try {
+      const url = URL.createObjectURL(new Blob([WORKER_SRC], { type: "text/javascript" }));
+      worker = new Worker(url);
+    } catch (e) {
+      setStatus("fail", "Este navegador no puede ejecutar Python aquí");
+      return;
+    }
+    worker.onmessage = ev => {
+      const m = ev.data;
+      if (m.type === "ready") setStatus("ready", "Python listo");
+      else if (m.type === "fail") setStatus("fail", "No se ha podido cargar Python (¿hay conexión?)");
+      else if (m.type === "done" && pending.has(m.id)) { const p = pending.get(m.id); pending.delete(m.id); clearTimeout(p.timer); p.resolve(m.res); }
+    };
+    worker.onerror = () => setStatus("fail", "No se ha podido cargar Python (¿hay conexión?)");
+  }
+
+  function runPython(prelude, src, tests = []) {
+    return new Promise(resolve => {
+      if (!worker) { resolve({ out: "", tests: [], steps: [], error: { msg: "Python no está disponible en este navegador.", line: null } }); return; }
+      const id = nextId++;
+      const timer = setTimeout(() => {
+        pending.delete(id);
+        worker.terminate(); startWorker();
+        resolve({ out: "", tests: [], steps: [], timeout: true, error: { msg: "El programa no termina: se ha detenido a los " + TIMEOUT_MS / 1000 + " segundos.", line: null } });
+      }, TIMEOUT_MS + ($("#status").classList.contains("ready") ? 0 : 60000));
+      pending.set(id, { resolve, timer });
+      worker.postMessage({ id, prelude, src, tests });
+    });
+  }
+
+  const errText = e => e.msg + (e.line ? "  (línea " + e.line + ")" : "");
+  const recursionTip = msg => /RecursionError/.test(msg) ? "Las llamadas no se acaban nunca: ¿se llega al caso base?" : null;
+
+  function showOutput(pre, res) {
+    pre.textContent = "";
+    let lines = res.out.replace(/\n$/, "").split("\n");
+    if (res.out === "") lines = [];
+    if (lines.length > 40) lines = [...lines.slice(0, 40), "… (" + (lines.length - 40) + " líneas más)"];
+    if (lines.length) pre.append(lines.join("\n"));
+    if (res.error) {
+      if (lines.length) pre.append("\n");
+      pre.append(h("span", { class: "e" }, errText(res.error)));
+      const tip = recursionTip(res.error.msg);
+      if (tip) pre.append("\n", h("span", { class: "q" }, tip));
+    }
+    if (!lines.length && !res.error) pre.append(h("span", { class: "q" }, "(no imprime nada)"));
+    pre.hidden = false;
+  }
+
+
+  const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
+  function editor(value, label, onkey) {
+    const ta = h("textarea", { class: "editor", spellcheck: "false", autocapitalize: "off", autocomplete: "off", "aria-label": label });
+    ta.value = value;
+    const grow = () => { ta.rows = Math.max(8, ta.value.split("\n").length + 1); };
+    grow();
+    ta.addEventListener("input", grow);
+    ta.addEventListener("keydown", ev => {
+      if (ev.key === "Tab" && !ev.shiftKey) { ev.preventDefault(); ta.setRangeText("    ", ta.selectionStart, ta.selectionEnd, "end"); grow(); }
+      if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); onkey(); }
+    });
+    ta.grow = grow;
+    return ta;
+  }
+
+  function render() {
+    const root = $("#tut");
+    root.append(h("section", { class: "card" },
+      h("h2", {}, "Una plataforma de juegos"),
+      h("div", { class: "stmt", html: INTRO }),
+      h("b", { class: "vlabel" }, "Datos de ejemplo"),
+      h("pre", { class: "code" }, DATOS),
+      h("p", { class: "hint", html: HOWTO }),
+      h("p", { class: "pide" }, "Se pide: ", APARTADOS.flatMap((ap, i) => [i ? " · " : "", h("a", { href: "#ap-" + ap.id }, ap.id + ") " + ap.title)]))));
+
+    const MAX_INTENTOS = 10;
+    const PROFE = !true || new URLSearchParams(location.search).has("profesor");
+    APARTADOS.forEach(ap => {
+      const key = "tut1v2-" + ap.id;
+      // intentos con código distinto, último código probado y si ya pasó las pruebas
+      const st = Object.assign({ intentos: 0, ultimo: null, pasado: false }, load(key + "-estado") || {});
+      const lockNote = h("span", { class: "lock" });
+      const updateLock = () => {
+        const libre = PROFE || st.pasado || st.intentos >= MAX_INTENTOS;
+        solBtn.disabled = !libre;
+        lockNote.hidden = libre;
+        const faltan = MAX_INTENTOS - st.intentos;
+        lockNote.textContent = "La solución se desbloquea al pasar las pruebas o tras " + faltan +
+          (faltan === 1 ? " intento más." : " intentos más.");
+      };
+      const ta = editor(load(key) ?? ap.stub, "Código del apartado " + ap.id, () => go.click());
+      ta.addEventListener("input", () => save(key, ta.value));
+      const out = h("pre", { class: "out", hidden: true, "aria-live": "polite" });
+      const verdict = h("div", { class: "verdict", hidden: true, "aria-live": "polite" });
+      const table = h("table", { class: "tests", hidden: true });
+      const done = h("span", { class: "done", hidden: true }, "✓ Pasa todas las pruebas");
+
+      const go = h("button", { class: "btn primary", type: "button", onclick: async () => {
+        go.disabled = true; go.textContent = "Probando…";
+        const res = await runPython(ap.prelude, ta.value, ap.tests);
+        go.disabled = false; go.textContent = "Probar";
+        if (ta.value !== ap.stub && ta.value !== st.ultimo) { st.intentos++; st.ultimo = ta.value; }
+        if (!res.error && res.tests.every(t => t.ok)) st.pasado = true;
+        save(key + "-estado", st); updateLock();
+        verdict.hidden = false; table.hidden = true; out.hidden = true;
+        if (res.out) { showOutput(out, { out: res.out, error: null }); }
+        if (res.error) {
+          verdict.className = "verdict bad";
+          verdict.textContent = errText(res.error);
+          const tip = recursionTip(res.error.msg); if (tip) verdict.textContent += " " + tip;
+          done.hidden = true; return;
+        }
+        const ok = res.tests.filter(t => t.ok).length, all = ok === res.tests.length;
+        verdict.className = "verdict " + (all ? "ok" : "bad");
+        verdict.textContent = all ? "Correcto: pasa las " + ok + " pruebas." : "Pasa " + ok + " de " + res.tests.length + " pruebas.";
+        const tip = res.tests.map(t => t.error && recursionTip(t.error.msg)).find(Boolean);
+        if (tip) verdict.textContent += " " + tip;
+        done.hidden = !all;
+        table.textContent = "";
+        table.append(h("tr", {}, h("th", {}, "Prueba"), h("th", {}, "Esperado"), h("th", {}, "Obtenido"), h("th", {}, "")));
+        res.tests.forEach(t => table.append(h("tr", {},
+          h("td", { class: "call" }, t.label ? h("span", { class: "lbl" }, t.label + "\n") : null, t.pre ? t.pre + "\n" : "", t.call),
+          h("td", {}, t.expected),
+          h("td", { class: t.error ? "err" : "" }, t.error ? errText(t.error) : t.got),
+          h("td", { class: t.ok ? "ok" : "bad" }, t.ok ? "✓ bien" : "✗ mal"))));
+        table.hidden = false;
+      } }, "Probar");
+
+      const solBox = h("div", { class: "sol", hidden: true },
+        h("b", { class: "vlabel" }, "Solución"),
+        h("pre", { class: "code" }, ap.sol),
+        (ap.alt || []).flatMap(x => [h("b", { class: "vlabel" }, x.title), h("pre", { class: "code alt" }, x.code), h("p", { class: "altnote", html: x.note })]),
+        h("b", { class: "vlabel" }, "Cómo se piensa"),
+        h("ul", { html: ap.explain.map(x => "<li>" + x + "</li>").join("") }),
+        h("div", { class: "row" }, h("button", { class: "btn", type: "button", onclick: () => {
+          if (ta.value !== ap.stub && ta.value !== ap.sol && !confirm("Se va a sustituir tu código por la solución. ¿Seguir?")) return;
+          ta.value = ap.sol; ta.grow(); save(key, ta.value); ta.focus();
+        } }, "Copiar la solución al editor")));
+      // pistas: cada clic muestra una más, de la más general a la más concreta
+      let nPistas = 0;
+      const hintList = h("ol", {});
+      const hintBox = h("div", { class: "pistas", hidden: true }, h("b", { class: "vlabel" }, "Pistas"), hintList);
+      const hintBtn = h("button", { class: "btn", type: "button", onclick: () => {
+        nPistas++;
+        hintList.append(h("li", { html: ap.hints[nPistas - 1] }));
+        hintBox.hidden = false;
+        if (nPistas === ap.hints.length) { hintBtn.disabled = true; hintBtn.textContent = "No hay más pistas"; }
+        else hintBtn.textContent = "Otra pista (" + (nPistas + 1) + " de " + ap.hints.length + ")";
+      } }, "Pista");
+      const solBtn = h("button", { class: "btn", type: "button", onclick: () => {
+        solBox.hidden = !solBox.hidden; solBtn.textContent = solBox.hidden ? "Ver solución" : "Ocultar solución";
+      } }, "Ver solución");
+      const reset = h("button", { class: "btn", type: "button", onclick: () => {
+        if (ta.value !== ap.stub && !confirm("Se va a borrar tu código de este apartado. ¿Seguir?")) return;
+        ta.value = ap.stub; ta.grow(); save(key, null);
+        out.hidden = verdict.hidden = table.hidden = done.hidden = true;
+      } }, "Empezar de nuevo");
+      updateLock();
+
+      root.append(h("article", { class: "card", id: "ap-" + ap.id },
+        h("div", { class: "card-head" }, h("span", { class: "n" }, "Apartado " + ap.id + ")"), h("h3", {}, ap.title), done),
+        h("div", { class: "stmt", html: ap.text }),
+        h("b", { class: "vlabel" }, "Ejemplos de ejecución"),
+        h("pre", { class: "code light" }, ap.ex_text),
+        ta,
+        h("div", { class: "row" }, go, hintBtn, solBtn, reset, lockNote),
+        hintBox, out, verdict, table, solBox));
+    });
+  }
+
+  render(); startWorker();
+  window.__lab = { runPython, APARTADOS };
+})();
+</script>
+</body>
+</html>
